@@ -91,9 +91,9 @@ const Realtime = () => {
         return matchesStatus && matchesDescription;
     });
 
-    // The highlighted location (Boiler & WTP) is always the big first card, whatever the filters say,
-    // so it is taken out of the ordinary grid to avoid showing it twice.
-    const highlight = findHighlightLocation(locationData);
+    // The highlighted location (Boiler & WTP) is the big first card, but only when it matches the
+    // current filters. It is taken out of the ordinary grid to avoid showing it twice.
+    const highlight = findHighlightLocation(filteredCards);
     const gridCards = filteredCards.filter((card: any) => card !== highlight);
 
     const handleExportClick = (event: React.MouseEvent<HTMLButtonElement>) => {
