@@ -11,6 +11,7 @@ import {
 } from "@mui/icons-material";
 import { LineChart } from "@mui/x-charts/LineChart";
 import { CONTENT_ZOOM } from "../../config/layout";
+import { formatAxisTime } from "./ParameterWise";
 
 const colors = ["#ef4444", "#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#06b6d4", "#14b8a6", "#6366f1"];
 
@@ -111,15 +112,6 @@ const LocationWise = ({ locationName, devices, historyData, isFetchingHistory }:
         )
     ).sort((a: number, b: number) => a - b);
 
-    // Map timestamps to X-axis labels
-    const xAxisLabels = uniqueTimeMs.map((ms: number) => {
-        const d = new Date(ms);
-        const day = d.getDate();
-        const month = d.getMonth() + 1;
-        const hours = String(d.getHours()).padStart(2, "0");
-        const mins = String(d.getMinutes()).padStart(2, "0");
-        return `${day}/${month}\n${hours}:${mins}`;
-    });
 
     // Group by unique device uids
     const deviceUids = Array.from(new Set((historyData || []).map((r: any) => r.device_uid)));
@@ -290,12 +282,11 @@ const LocationWise = ({ locationName, devices, historyData, isFetchingHistory }:
                         series={seriesData}
                         xAxis={[
                             {
-                                data: xAxisLabels,
-                                scaleType: "point",
-                                tickInterval: (_, index) => {
-                                    const step = Math.max(1, Math.ceil(xAxisLabels.length / 10));
-                                    return index % step === 0;
-                                },
+                                // Real timestamps on a time scale: text labels repeat within the same minute and a
+                                // point scale merges duplicates, which misplaced the hover marker (see ParameterWise).
+                                data: uniqueTimeMs.map((ms: number) => new Date(ms)),
+                                scaleType: "time",
+                                valueFormatter: (value: Date, context: any) => formatAxisTime(value, context?.location),
                                 tickLabelStyle: { fontSize: 10, fill: "#9ca3af" },
                             },
                         ]}

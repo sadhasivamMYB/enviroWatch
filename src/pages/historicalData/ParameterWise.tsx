@@ -2,6 +2,15 @@ import { Box, Typography } from "@mui/material";
 import { LineChart } from "@mui/x-charts";
 import { CONTENT_ZOOM } from "../../config/layout";
 
+// Axis tick: two lines ("18/12" over "07:23"); tooltip header: one line.
+export const formatAxisTime = (d: Date, location?: string) => {
+    const day = d.getDate();
+    const month = d.getMonth() + 1;
+    const hours = String(d.getHours()).padStart(2, "0");
+    const mins = String(d.getMinutes()).padStart(2, "0");
+    return location === "tooltip" ? `${day}/${month} ${hours}:${mins}` : `${day}/${month}\n${hours}:${mins}`;
+};
+
 const ParameterWise = ({ selectedLocations, parameter, parameterLabel, allDevices, historyData, isFetchingHistory }: any) => {
 
     if (!selectedLocations || selectedLocations.length === 0 || !parameter) {
@@ -48,15 +57,6 @@ const ParameterWise = ({ selectedLocations, parameter, parameterLabel, allDevice
         )
     ).sort((a: number, b: number) => a - b);
 
-    // Map timestamps to X-axis labels
-    const xAxisLabels = uniqueTimeMs.map((ms: number) => {
-        const d = new Date(ms);
-        const day = d.getDate();
-        const month = d.getMonth() + 1;
-        const hours = String(d.getHours()).padStart(2, "0");
-        const mins = String(d.getMinutes()).padStart(2, "0");
-        return `${day}/${month}\n${hours}:${mins}`;
-    });
 
     // Group by unique device uids
     const deviceUids = Array.from(new Set(metricRows.map((r: any) => r.device_uid)));
@@ -116,12 +116,12 @@ const ParameterWise = ({ selectedLocations, parameter, parameterLabel, allDevice
                 series={seriesData}
                 xAxis={[
                     {
-                        data: xAxisLabels,
-                        scaleType: "point",
-                        tickInterval: (_, index) => {
-                            const step = Math.max(1, Math.ceil(xAxisLabels.length / 10));
-                            return index % step === 0;
-                        },
+                        // Real timestamps on a time scale (not text labels): several readings share the same
+                        // "dd/mm hh:mm" label, and a point scale merges duplicate labels, which made the hover
+                        // marker land at the wrong place (e.g. the middle when pointing at the last reading).
+                        data: uniqueTimeMs.map((ms: number) => new Date(ms)),
+                        scaleType: "time",
+                        valueFormatter: (value: Date, context: any) => formatAxisTime(value, context?.location),
                         tickLabelStyle: { fontSize: 10, fill: "#9ca3af" },
                     },
                 ]}
