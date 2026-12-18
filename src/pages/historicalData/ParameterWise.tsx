@@ -1,5 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { LineChart } from "@mui/x-charts";
+import { CONTENT_ZOOM } from "../../config/layout";
 
 const ParameterWise = ({ selectedLocations, parameter, parameterLabel, allDevices, historyData, isFetchingHistory }: any) => {
 
@@ -101,8 +102,13 @@ const ParameterWise = ({ selectedLocations, parameter, parameterLabel, allDevice
         <Box sx={{ border: "1px solid rgba(11, 11, 15, 0.06)", borderRadius: "16px", padding: 2, mt: "16px", backgroundColor: "#fff" }}>
             <Typography sx={{ fontSize: "16px", fontWeight: 500, mb: 2 }}>{parameterLabel || parameter} Comparison</Typography>
             
+            {/* The page content is CSS-zoomed (CONTENT_ZOOM). Charts read the mouse position and their own size in
+                different coordinate spaces, so under a zoom the hover marker drifts away from the pointer.
+                Cancelling the zoom for the chart only (zoom: 1/CONTENT_ZOOM) keeps pointer and tooltip aligned;
+                the height is scaled down so the chart looks the same size as before. */}
+            <Box sx={{ zoom: 1 / CONTENT_ZOOM }}>
             <LineChart
-                height={400}
+                height={400 * CONTENT_ZOOM}
                 style={{
                     padding: 0,
                     width: "100%"
@@ -138,6 +144,7 @@ const ParameterWise = ({ selectedLocations, parameter, parameterLabel, allDevice
                     },
                 }}
             />
+            </Box>
         </Box>
     );
 };

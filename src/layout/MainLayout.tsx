@@ -16,8 +16,12 @@ const MainLayout = () => {
                 <Sidebar />
             </Box>
             <Box component="main" sx={{ flexGrow: 1, overflowY: "scroll", bgcolor: "white", margin: 1, borderRadius: 3, padding: 2 }}>
-                {/* zoom lives on an inner box so <main> keeps its fixed size and is the only thing that scrolls */}
-                <Box sx={{ zoom }}>
+                {/* zoom lives on an inner box so <main> keeps its fixed size and is the only thing that scrolls.
+                    The box is exactly as tall as the visible area of <main> (100vh - 2*8px margin - 2*16px padding,
+                    divided by the zoom since lengths inside are scaled by it), so pages that use height:100%
+                    (Device / Alert / Location management) get a bounded height and scroll their own lists
+                    instead of the whole page. Taller pages (Realtime, Historical...) simply overflow into <main>'s scroll. */}
+                <Box sx={{ zoom, height: `calc((100vh - 48px) / ${zoom})` }}>
                     <Outlet />
                 </Box>
             </Box>

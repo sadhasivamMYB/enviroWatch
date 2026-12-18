@@ -648,6 +648,9 @@ export const Sidebar = ({ LocationData, activeLocation, setActiveLocation, setSe
                 flexShrink: 0,
                 borderRight: "1px solid #e5e7eb",
                 pr: 1,
+                // only the location list scrolls, not the whole page
+                height: "100%",
+                overflowY: "auto",
             }}
         >
             {LocationData?.map((loc) => {

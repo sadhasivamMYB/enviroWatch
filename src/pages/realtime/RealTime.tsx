@@ -44,9 +44,40 @@ const inputStyles = {
     },
 };
 
+// The status tab and "Filter by" value are remembered for the browser tab session, so coming back from
+// View Details (or any other page) keeps the filters the user had selected instead of resetting to "all".
+const FILTER_STORAGE_KEY = "realtime.statusFilter";
+const DESCRIPTION_STORAGE_KEY = "realtime.descriptionFilter";
+
+const readStored = (key: string, allowed?: string[]): string => {
+    try {
+        const v = sessionStorage.getItem(key);
+        if (v && (!allowed || allowed.includes(v))) return v;
+    } catch {
+        // storage unavailable (private mode etc.) - fall back to the default
+    }
+    return "all";
+};
+
+const writeStored = (key: string, value: string) => {
+    try {
+        sessionStorage.setItem(key, value);
+    } catch {
+        // ignore
+    }
+};
+
 const Realtime = () => {
-    const [filter, setFilter] = useState<string>("all");
-    const [descriptionFilter, setDescriptionFilter] = useState<string>("all");
+    const [filter, setFilterState] = useState<string>(() => readStored(FILTER_STORAGE_KEY, FILTERS));
+    const [descriptionFilter, setDescriptionFilterState] = useState<string>(() => readStored(DESCRIPTION_STORAGE_KEY));
+    const setFilter = (value: string) => {
+        setFilterState(value);
+        writeStored(FILTER_STORAGE_KEY, value);
+    };
+    const setDescriptionFilter = (value: string) => {
+        setDescriptionFilterState(value);
+        writeStored(DESCRIPTION_STORAGE_KEY, value);
+    };
     const [exportAnchorEl, setExportAnchorEl] = useState<null | HTMLElement>(null);
     const navigate = useNavigate();
 

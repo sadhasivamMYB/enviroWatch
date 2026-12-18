@@ -138,9 +138,9 @@ export default function AlertManagement() {
 
     return (
 
-        <>
+        <Box sx={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
             <PageTitle title="Device Management" />
-            <Box sx={{ display: "flex", gap: 2, height: "100%" }}>
+            <Box sx={{ display: "flex", gap: 2, flex: 1, minHeight: 0 }}>
 
 
 
@@ -155,7 +155,7 @@ export default function AlertManagement() {
                         display: "flex",
                         flexDirection: "column",
                         overflow: "hidden",
-                        height: "100%",
+                        minHeight: 0,
                     }}
                 >
                     {/* Header */}
@@ -365,7 +365,7 @@ export default function AlertManagement() {
                 )
             }
 
-        </>
+        </Box>
     );
 }
 
@@ -385,6 +385,9 @@ const LocationSideBar = ({ LocationData, activeLocation, setActiveLocation, setS
                 flexShrink: 0,
                 borderRight: "1px solid #e5e7eb",
                 pr: 1,
+                // only the location list scrolls, not the whole page
+                height: "100%",
+                overflowY: "auto",
             }}
         >
             {LocationData?.map((loc: any) => {

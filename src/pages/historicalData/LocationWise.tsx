@@ -10,6 +10,7 @@ import {
     Thermostat,
 } from "@mui/icons-material";
 import { LineChart } from "@mui/x-charts/LineChart";
+import { CONTENT_ZOOM } from "../../config/layout";
 
 const colors = ["#ef4444", "#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#06b6d4", "#14b8a6", "#6366f1"];
 
@@ -277,8 +278,11 @@ const LocationWise = ({ locationName, devices, historyData, isFetchingHistory }:
                         Select one or more metrics above and click Apply to view the chart.
                     </Typography>
                 ) : seriesData.length > 0 ? (
+                    // Cancel the page's CSS zoom for the chart only so the hover marker/tooltip stays under the
+                    // mouse pointer (see ParameterWise.tsx); height is scaled so the chart keeps its look.
+                    <Box sx={{ zoom: 1 / CONTENT_ZOOM }}>
                     <LineChart
-                        height={400}
+                        height={400 * CONTENT_ZOOM}
                         style={{
                             padding: 0,
                             width: "100%"
@@ -309,6 +313,7 @@ const LocationWise = ({ locationName, devices, historyData, isFetchingHistory }:
                             },
                         }}
                     />
+                    </Box>
                 ) : (
                     <Typography sx={{ p: 4, textAlign: "center", color: "#6b7280" }}>
                         No metric data points match your current metric selection.
