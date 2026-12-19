@@ -32,13 +32,16 @@ const getIntervalFor = (preset: PresetOption, from: string, to: string) => {
     if (preset === "1W" || preset === "1M") return "1 hour";
     if (preset === "1Y") return "1 day";
 
-    // Custom range aggregation logic:
+    // Custom range follows the same rules as the presets, by how many days it spans:
+    //   a single day (from = to)  -> raw      (like 1D)
+    //   2 to 30 days              -> 1 hour   (like 1W / 1M)
+    //   more than 30 days         -> 1 day    (like 1Y)
     if (!from || !to) return "raw";
     const d1 = new Date(from);
     const d2 = new Date(to);
     const diffDays = Math.ceil((d2.getTime() - d1.getTime()) / (1000 * 3600 * 24));
-    if (diffDays <= 7) return "raw";
-    if (diffDays <= 60) return "1 hour";
+    if (diffDays <= 0) return "raw";
+    if (diffDays <= 30) return "1 hour";
     return "1 day";
 };
 
